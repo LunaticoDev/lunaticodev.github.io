@@ -1,0 +1,7 @@
+dog_sleeping.json is based on "Husky" by Quaternius
+(Animated Animal Pack, https://poly.pizza/m/wcWiuEqwzq),
+released under Creative Commons Zero (CC0 1.0):
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Changes: kept only the final pose of the "Death" animation as a
+single sleeping pose; the colours are changed in the page.
