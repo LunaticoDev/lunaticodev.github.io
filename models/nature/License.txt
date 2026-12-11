@@ -1,0 +1,9 @@
+Stylized nature models (CommonTree_2, Pine_1, TwistedTree_2, Bush_Common,
+Bush_Common_Flowers, Fern_1, Rock_Medium_1, Rock_Medium_3, Grass_Common_Short,
+Grass_Wispy_Tall) are from "Stylized Nature MegaKit" by Quaternius
+(https://quaternius.com/packs/stylizednaturemegakit.html),
+released under Creative Commons Zero (CC0 1.0):
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Changes: stripped unused normalTexture references when external normal map
+files were not included.
