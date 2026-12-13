@@ -4,6 +4,18 @@
    COLOUR rainy night palette: wet slate sky, deep twilight indigo UI, lamplit warm amber & coral accents, grass green
    TYPE Fredoka for titles + Nunito Sans for text
    LAYOUT the live 3D room smoothly fading into structured sections below */
+@font-face {
+  font-family: 'Fredoka';
+  src: url('../assets/fredoka.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Nunito Sans';
+  src: url('../assets/nunito-sans.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-display: swap;
+}
 :root {
   color-scheme: dark;
   --sky1: #151c2a;
@@ -178,6 +190,7 @@ a {
   flex-shrink: 0;
 }
 .stage {
+  container-type: size;
   position: relative;
   height: clamp(540px, 92svh, 880px);
   background: linear-gradient(180deg, var(--sky1), var(--sky2));
@@ -202,6 +215,21 @@ a {
   display: block;
   touch-action: pan-y pinch-zoom;
   cursor: grab;
+}
+/* Match the camera's width-limited and height-limited framing while WebGL starts. */
+#c:not(.live) {
+  background: center / auto 100% no-repeat url('../assets/room-wide.webp');
+}
+@container (aspect-ratio < 1.324) {
+  #c:not(.live) {
+    background-image: url('../assets/room-medium.webp');
+    background-size: 100% auto;
+  }
+}
+@container (aspect-ratio < 0.75) {
+  #c:not(.live) {
+    background-image: url('../assets/room-portrait.webp');
+  }
 }
 #c:active {
   cursor: grabbing;

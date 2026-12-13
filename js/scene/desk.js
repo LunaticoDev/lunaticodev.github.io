@@ -1,3 +1,4 @@
+import { textureCanvas } from './platform.js';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { wcx, F, RZ0 } from './room.js';
@@ -43,7 +44,7 @@ jobs.push(
 place('furniture/lamp_table', 1.08, -0.45, { s: 0.45, y: 0.85, parent: desk });
 // two modern slim-bezel monitors, turned toward the chair: code on the left, 3D scene on the right
 // left monitor: a terminal with a Claude Code session working on this very room
-const sc = document.createElement('canvas');
+const sc = textureCanvas();
 sc.width = 512;
 sc.height = 320;
 const scCtx = sc.getContext('2d');
@@ -133,7 +134,7 @@ const scCtx = sc.getContext('2d');
   g.fillStyle = '#6a6a6a';
   g.fillText('? for shortcuts', 16, 304);
 }
-const sc2 = document.createElement('canvas');
+const sc2 = textureCanvas();
 sc2.width = 512;
 sc2.height = 320;
 {
@@ -251,7 +252,7 @@ fanMats.forEach((m, i) => {
 });
 add(new THREE.SphereGeometry(0.012, 8, 6), fanMats[0], 0.08, 0.49, 0.236, tower);
 // a mug of coffee with Claude's orange spark on it, where the books used to be
-const mugCan = document.createElement('canvas');
+const mugCan = textureCanvas();
 mugCan.width = 256;
 mugCan.height = 96;
 {

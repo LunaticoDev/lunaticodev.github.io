@@ -1,3 +1,4 @@
+import { textureCanvas } from './platform.js';
 import * as THREE from 'three';
 import { scene, rnd, add, renderer } from './renderer.js';
 import { B0, RX0, WT, RZ0, B1 } from './room.js';
@@ -84,10 +85,10 @@ moon.position.set(-2.15, 4.1, -16.85);
 moon.scale.setScalar(1.42);
 moon.lookAt(17, 15, 19);
 scene.add(moon);
-const moonCan = document.createElement('canvas');
+const moonCan = textureCanvas();
 moonCan.width = 512;
 moonCan.height = 256;
-const moonBumpCan = document.createElement('canvas');
+const moonBumpCan = textureCanvas();
 moonBumpCan.width = 512;
 moonBumpCan.height = 256;
 {
@@ -164,7 +165,7 @@ const moonMat = new THREE.MeshStandardMaterial({
 });
 add(new THREE.SphereGeometry(0.92, 32, 24), moonMat, 0, 0, 0, moon).castShadow = false;
 const haloTex = (() => {
-  const c = document.createElement('canvas');
+  const c = textureCanvas();
   c.width = c.height = 256;
   const g = c.getContext('2d');
   const r1 = g.createRadialGradient(128, 128, 16, 128, 128, 128);
@@ -191,7 +192,7 @@ moon.add(halo);
 const moonLight = new THREE.PointLight('#cfd9ff', 0, 75, 1.2);
 moon.add(moonLight);
 // subtle night-sky Milky Way / nebula band
-const nebCan = document.createElement('canvas');
+const nebCan = textureCanvas();
 nebCan.width = 512;
 nebCan.height = 256;
 {
@@ -435,7 +436,7 @@ function animateWeather(t, dt) {
   });
   halo.material.opacity = 0.85 + Math.sin(t * 0.7) * 0.15;
   starMat.uniforms.t.value = t;
-  if (!document.hidden) {
+  {
     if (met.t0 < 0 && t >= met.next) {
       const th = -2.4 + Math.random() * 2.2,
         ph = 0.42 + Math.random() * 0.45,
@@ -467,6 +468,6 @@ function animateWeather(t, dt) {
         meteorMat.opacity = Math.sin(p * Math.PI) * 0.9;
       }
     }
-  } else meteorMat.opacity = 0;
+  }
 }
 export { moonLight, cloudTopMat, cloudBotMat, rainMat, clouds, animateWeather };

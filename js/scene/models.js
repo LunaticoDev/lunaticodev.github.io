@@ -1,20 +1,13 @@
 import * as THREE from 'three';
-import { i18n } from '../i18n.js';
+import { host, emit } from './platform.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { scene } from './renderer.js';
 const plants = [];
 // KayKit & Quaternius models (CC0): load once, clone per use, sit each on the ground at a target height
 const manager = new THREE.LoadingManager();
-// The standalone build supplies data URLs for local models and their dependencies.
-if (typeof LOCAL_MODELS !== 'undefined') {
-  manager.setURLModifier((url) => LOCAL_MODELS[url] ?? url);
-}
-const msg = document.getElementById('msg');
-manager.onProgress = (u, n, total) => {
-  if (msg && msg.isConnected) {
-    msg.removeAttribute('data-i');
-    msg.textContent = i18n.t('loading').replace('{n}', n).replace('{t}', total);
-  }
+manager.setURLModifier((url) => host.assets?.[url] ?? new URL(url, host.base).href);
+manager.onProgress = (_, n, total) => {
+  if (!host.ready) emit({ type: 'progress', n, total });
 };
 const loader = new GLTFLoader(manager);
 const cache = {};
@@ -94,4 +87,4 @@ function instancePlants() {
   plants.length = 0;
 }
 
-export { place, jobs, load, loader, instancePlants, wetMats, msg };
+export { place, jobs, load, loader, instancePlants, wetMats };

@@ -1,3 +1,4 @@
+import { textureCanvas } from './platform.js';
 import * as THREE from 'three';
 import { F, RZ0 } from './room.js';
 import { scene, M, box, mats, add, clock, reduce } from './renderer.js';
@@ -11,7 +12,7 @@ scene.add(tvc);
 const standMat = M('#5b3a2a');
 box(1.95, 0.42, 0.46, standMat, 0, 0.21, 0, tvc);
 [-0.49, 0.49].forEach((x) => box(0.9, 0.32, 0.01, M('#6e4733'), x, 0.21, 0.233, tvc));
-const tvCan = document.createElement('canvas');
+const tvCan = textureCanvas();
 tvCan.width = 512;
 tvCan.height = 288;
 const tvCtx = tvCan.getContext('2d');

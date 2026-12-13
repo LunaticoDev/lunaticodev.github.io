@@ -1,8 +1,10 @@
 # Portfolio de Alexis Sánchez Leal
 
-Abre `index.html` con doble clic. Conserva la carpeta del proyecto completa. Al abrir el archivo localmente, el navegador usa `local/portfolio.js`, que incluye Three.js y los modelos 3D. Si no hay conexión, se usan las fuentes del sistema.
+Abre `index.html` con doble clic. Conserva la carpeta del proyecto completa. Al abrir el archivo localmente, el navegador usa `local/portfolio.js`, que incluye Three.js y los modelos 3D.
 
-GitHub Pages sirve directamente los archivos de la raíz. Por HTTP o HTTPS, el navegador utiliza los módulos de `js/` y carga Three.js 0.169.0 desde jsDelivr. El paquete local solo se descarga al abrir el archivo directamente.
+GitHub Pages sirve directamente los archivos de la raíz. La página usa `js/scene-worker.js`, que incluye Three.js y dibuja en un OffscreenCanvas. Si el navegador no admite este modo, la escena se ejecuta en el hilo principal y carga Three.js 0.169.0 desde jsDelivr.
+
+Las imágenes WebP de `assets/` muestran el primer fotograma mientras se prepara la escena. La marca `diorama-ready` en la pestaña Rendimiento del navegador indica cuándo la GPU ha terminado el primer fotograma interactivo. Las fuentes Fredoka y Nunito Sans se sirven desde la misma carpeta, con sus licencias.
 
 ## Contenido
 
@@ -12,7 +14,7 @@ GitHub Pages sirve directamente los archivos de la raíz. Por HTTP o HTTPS, el n
 - `styles/` contiene los estilos generales y las adaptaciones para pantallas pequeñas y movimiento reducido.
 - `js/scene/` contiene los modelos, la iluminación, las interacciones y las animaciones del diorama.
 
-Para desarrollar, instala las dependencias con `npm ci`. Después de editar el contenido, los scripts o los modelos, ejecuta `npm run static` e incluye `index.html` y `local/portfolio.js` en el mismo cambio. Así se actualizan el perfil estático en inglés y la versión local bilingüe.
+Para desarrollar, instala las dependencias con `npm ci`. Después de editar el contenido, los scripts o los modelos, ejecuta `npm run static` e incluye los cambios generados en `index.html`, `js/scene-worker.js` y `local/portfolio.js`. Si cambia el aspecto de la habitación, actualiza también sus tres capturas.
 
 ## Pruebas
 

@@ -1,14 +1,13 @@
+import { host, input as canvas } from './platform.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-const canvas = document.getElementById('c'),
-  stage = canvas.parentElement;
 const DOG_RY = Math.PI / 2;
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+const reduce = host.reduce;
+const renderer = new THREE.WebGLRenderer({ canvas: host.surface, antialias: true, alpha: true });
 
-const mobile = matchMedia('(pointer:coarse)').matches || navigator.hardwareConcurrency <= 4;
+const mobile = host.mobile;
 const resolution = mobile ? 1.5 : 2;
-renderer.setPixelRatio(Math.min(devicePixelRatio, resolution));
+renderer.setPixelRatio(Math.min(host.dpr, resolution));
 const shadowSize = mobile ? 1024 : 2048;
 const clock = { elapsedTime: 0 };
 
@@ -74,7 +73,6 @@ export {
   DOG_RY,
   rnd,
   shadowSize,
-  stage,
   camera,
   controls,
   canvas,

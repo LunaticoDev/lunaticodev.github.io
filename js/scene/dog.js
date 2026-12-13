@@ -1,3 +1,4 @@
+import { textureCanvas } from './platform.js';
 import * as THREE from 'three';
 import { F } from './room.js';
 import { scene, add, M, DOG_RY } from './renderer.js';
@@ -11,7 +12,7 @@ scene.add(dog);
 add(new THREE.CylinderGeometry(0.82, 0.88, 0.16, 22), M('#b8483d'), 0, 0.08, 0, dog);
 const DOG_NAME = 'MEGA',
   NAME_FLIP = false;
-const rimCan = document.createElement('canvas');
+const rimCan = textureCanvas();
 rimCan.width = 2048;
 rimCan.height = 232;
 const rimTex = new THREE.CanvasTexture(rimCan);
@@ -56,7 +57,7 @@ function stitchName() {
   rimTex.needsUpdate = true;
 }
 stitchName();
-document.fonts
+self.fonts
   ?.load('600 48px Fredoka')
   .then(stitchName)
   .catch(() => {});
@@ -231,7 +232,7 @@ jobs.push(
 );
 // little z's drifting up while it sleeps
 const zTex = (() => {
-  const c = document.createElement('canvas');
+  const c = textureCanvas();
   c.width = c.height = 32;
   const g = c.getContext('2d');
   g.fillStyle = '#fff';

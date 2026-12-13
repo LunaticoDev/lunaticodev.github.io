@@ -6,8 +6,12 @@ const root = path.resolve(__dirname, '..');
 const three = path.resolve(require.resolve('three'), '../..');
 
 // Serve the same files as GitHub Pages, without network access or a running server.
-async function open(browser, options = {}, missing = '') {
+async function open(browser, options = {}, missing = '', mainThread = false) {
   const page = await browser.newPage(options);
+  if (mainThread)
+    await page.addInitScript(() => {
+      HTMLCanvasElement.prototype.transferControlToOffscreen = undefined;
+    });
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.route('**/*', (route) => {
@@ -48,11 +52,17 @@ async function run() {
     assert.ok((await fallback.page.locator('#time li').count()) > 0);
     assert.ok(await fallback.page.locator('#top').isHidden());
     await fallback.page.close();
-    const offline = await open(browser, { locale: 'es-ES' }, '/npm/three@0.169.0/build/three.module.js');
+    const offline = await open(
+      browser,
+      { locale: 'es-ES' },
+      '/npm/three@0.169.0/build/three.module.js',
+      true,
+    );
     await offline.page.waitForSelector('#msg:not([data-i])');
     assert.ok((await offline.page.locator('#msg').textContent()).includes('habitación'));
     assert.ok((await offline.page.locator('#stackGrid article').count()) > 0);
     await offline.page.close();
+    let targets;
     for (const mobile of [true, false]) {
       const { page, errors } = await open(
         browser,
@@ -64,20 +74,44 @@ async function run() {
           reducedMotion: mobile ? 'no-preference' : 'reduce',
         },
         mobile ? '/models/nature/Pine_1.gltf' : '',
+        !mobile,
       );
       await page.waitForFunction(() => window.__dioramaReady);
-      const state = () =>
-        page.evaluate(async () => {
-          const { clock, renderer, scene } = await import('/js/scene/renderer.js');
-          return {
-            time: clock.elapsedTime,
-            frames: renderer.info.render.frame,
-            batches: scene.children.filter((o) => o.isInstancedMesh).length,
-            overflow: document.documentElement.scrollWidth > innerWidth,
+      // On mobile verify real worker frames, including pause/resume off screen.
+      const worker = page.workers()[0];
+      if (mobile) {
+        assert.ok(worker);
+        await worker.evaluate(() => {
+          self.framesRendered = 0;
+          const gl = WebGL2RenderingContext.prototype;
+          const fence = gl.fenceSync;
+          gl.fenceSync = function (...args) {
+            self.framesRendered++;
+            return fence.apply(this, args);
           };
         });
+      }
+      const state = () =>
+        mobile
+          ? worker.evaluate(() => ({ frames: self.framesRendered }))
+          : page.evaluate(async () => {
+              const { clock, renderer, scene } = await import('/js/scene/renderer.js');
+              return {
+                time: clock.elapsedTime,
+                frames: renderer.info.render.frame,
+                batches: scene.children.filter((o) => o.isInstancedMesh).length,
+                overflow: document.documentElement.scrollWidth > innerWidth,
+              };
+            });
       const initial = await state();
-      assert.ok(initial.batches > 0 && !initial.overflow);
+      if (!mobile) assert.ok(initial.batches > 0 && !initial.overflow);
+      assert.ok(
+        await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth <= innerWidth &&
+            document.getElementById('c').classList.contains('live'),
+        ),
+      );
       assert.equal(await page.locator('html').getAttribute('lang'), 'es');
       assert.ok(await page.locator('#stickyNav').evaluate((el) => el.inert));
       if (!mobile) {
@@ -95,6 +129,7 @@ async function run() {
             dog: project(scene.children.find((o) => o.userData.id === 'mega')),
           };
         });
+        targets = points;
         for (const color of ['6be585', 'ff9c6b', 'a98bff']) {
           await page.mouse.click(...points.tv);
           assert.equal(
@@ -139,16 +174,47 @@ async function run() {
       await page.waitForTimeout(400);
       assert.deepEqual(await state(), paused);
       await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-      await page.waitForFunction(
-        async (frames) => (await import('/js/scene/renderer.js')).renderer.info.render.frame > frames,
-        paused.frames,
-      );
+      if (mobile) {
+        const deadline = Date.now() + 10000;
+        while ((await state()).frames <= paused.frames && Date.now() < deadline)
+          await page.waitForTimeout(100);
+        assert.ok((await state()).frames > paused.frames);
+      } else
+        await page.waitForFunction(
+          async (frames) => (await import('/js/scene/renderer.js')).renderer.info.render.frame > frames,
+          paused.frames,
+        );
       assert.deepEqual(errors, []);
       console.log(
         mobile ? 'Mobile, touch and partial model failure OK' : 'Desktop and reduced motion OK',
       );
       await page.close();
     }
+    const { page, errors } = await open(browser, {
+      viewport: { width: 1024, height: 720 },
+      locale: 'es-ES',
+    });
+    await page.waitForFunction(() => window.__dioramaReady);
+    const worker = page.workers()[0];
+    assert.ok(worker);
+    await page.mouse.move(...targets.tv);
+    await page.waitForFunction(() => document.querySelector('#tip').style.opacity === '1');
+    const before = await page.locator('#tip').textContent();
+    await page.mouse.click(...targets.tv);
+    await page.mouse.move(...targets.dog);
+    await page.waitForFunction((text) => document.querySelector('#tip').textContent !== text, before);
+    await page.mouse.click(...targets.dog);
+    await page.waitForFunction(() => document.querySelector('.flash').style.opacity !== '');
+    await page.mouse.move(350, 350);
+    await page.mouse.down();
+    await page.mouse.move(520, 360, { steps: 5 });
+    await page.mouse.up();
+    await page.setViewportSize({ width: 768, height: 850 });
+    await page.waitForTimeout(300);
+    assert.deepEqual(errors, []);
+    assert.equal(page.workers()[0], worker);
+    await page.close();
+    console.log('Worker, hover, TV, Mega, dragging and resize OK');
   } finally {
     await browser.close();
   }
