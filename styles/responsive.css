@@ -1,0 +1,124 @@
+@media (max-width: 1080px) {
+  .hint-text {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .two,
+  .stack-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sticky-nav .brand {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .sticky-nav {
+    gap: 8px;
+    padding: 8px 12px;
+  }
+  .sticky-links {
+    gap: 2px;
+  }
+  .sticky-links a {
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+  .stage {
+    height: clamp(560px, 88svh, 740px);
+  }
+  .stage-top {
+    top: 12px;
+    gap: 8px;
+  }
+  .controls-top {
+    gap: 6px;
+  }
+  .lang button {
+    min-width: 36px;
+    min-height: 34px;
+    font-size: 12px;
+  }
+  .panel {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    top: auto;
+    bottom: calc(var(--nav-h, 52px) + 24px);
+    transform: translateY(10px) scale(0.98);
+  }
+  .panel.open {
+    transform: translateY(0) scale(1);
+  }
+  .stage-foot {
+    left: 12px;
+    right: 12px;
+    bottom: 14px;
+    gap: 8px;
+  }
+  .props {
+    gap: 6px;
+  }
+  .props button {
+    padding: 0 12px;
+    font-size: 13.5px;
+  }
+  .xp {
+    --timeline-axis: 5px;
+    --timeline-gutter: 18px;
+  }
+  .xp > li {
+    padding: 16px 16px 8px;
+  }
+  .xp > li::before {
+    top: 22px;
+    width: 12px;
+    height: 12px;
+  }
+  .xp .co {
+    font-size: 23px;
+  }
+  .edu article,
+  .stack-card {
+    padding: 16px;
+  }
+  .contact-card {
+    border-radius: 20px;
+    padding: 22px 18px;
+  }
+  .mail-box {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .sticky-nav,
+  .props button,
+  .btn,
+  .scroll-cue,
+  .hint-text,
+  .panel,
+  .stack-card,
+  .edu article,
+  .facts li {
+    transition: none;
+  }
+  .xp > li.current::before {
+    animation: none;
+  }
+  .stack-card:hover,
+  .edu article:hover,
+  .facts li:hover,
+  .btn.primary:hover,
+  .contact .links a:hover {
+    transform: none;
+  }
+}
